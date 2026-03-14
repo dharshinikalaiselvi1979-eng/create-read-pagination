@@ -1,60 +1,51 @@
 const Post = require("../models/Post");
 
-exports.createPost = async (req,res)=>{
+exports.createPost = async (req, res) => {
+  try {
+    const { title, content } = req.body;
 
-try{
+    const post = new Post({
+      title,
+      content,
+      user: req.userId
+    });
 
-const {title,content} = req.body;
+    await post.save();
 
-const post = new Post({
-title,
-content,
-user:req.userId
-});
+    res.status(201).json(post);
 
-await post.save();
-
-res.status(201).json(post);
-
-}catch(err){
-
-res.status(500).json({message:err.message});
-
-}
-
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };
 
 
-exports.getPosts = async (req,res)=>{
+exports.getPosts = async (req, res) => {
+  try {
 
-try{
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
 
-const page = parseInt(req.query.page) || 1;
-const limit = parseInt(req.query.limit) || 5;
+    const skip = (page - 1) * limit;
 
-const skip = (page-1)*limit;
+    const posts = await Post.find({ user: req.userId })
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
 
-const posts = await Post.find({user:req.userId})
-.skip(skip)
-.limit(limit)
-.sort({createdAt:-1});
+    const total = await Post.countDocuments({ user: req.userId });
 
-const total = await Post.countDocuments({user:req.userId});
+    res.json({
+      data: posts,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+      }
+    });
 
-res.json({
-data:posts,
-pagination:{
-total,
-page,
-limit,
-totalPages:Math.ceil(total/limit)
-}
-});
-
-}catch(err){
-
-res.status(500).json({message:err.message});
-
-}
-
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 };

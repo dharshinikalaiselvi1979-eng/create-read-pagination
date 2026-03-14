@@ -1,9 +1,19 @@
+const jwt = require("jsonwebtoken");
+
 const authMiddleware = (req, res, next) => {
+  const token = req.headers.authorization;
 
-  // temporary user id for testing
-  req.userId = "64f123456789123456789123";
+  if (!token) {
+    return res.status(401).json({ message: "No token provided" });
+  }
 
-  next();
+  try {
+    const decoded = jwt.verify(token, "secretkey");
+    req.userId = decoded.id;
+    next();
+  } catch (error) {
+    res.status(401).json({ message: "Invalid token" });
+  }
 };
 
 module.exports = authMiddleware;

@@ -1,14 +1,10 @@
 const express = require("express");
-
 const router = express.Router();
 
-const {createPost,getPosts} = require("../controllers/postController");
+const { createPost, getPosts } = require("../controllers/postController");
+const authMiddleware = require("./middleware/authMiddleware");
 
-const newLocal = "../middleware/authMiddleware";
-const authMiddleware = require(newLocal);
-
-router.post("/create",authMiddleware,createPost);
-
-router.get("/posts",authMiddleware,getPosts);
+router.post("/create", authMiddleware, createPost);
+router.get("/posts", authMiddleware, getPosts);
 
 module.exports = router;
